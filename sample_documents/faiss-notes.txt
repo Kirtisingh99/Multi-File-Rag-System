@@ -1,0 +1,35 @@
+FAISS (Facebook AI Similarity Search) — Quick Notes
+
+FAISS is an open-source library developed by Meta for efficient similarity
+search and clustering of dense vectors. It is widely used as the vector store
+component in Retrieval-Augmented Generation pipelines.
+
+Key ideas
+---------
+- FAISS stores high-dimensional embedding vectors and supports fast
+  nearest-neighbor search over millions of vectors.
+- An "index" is the data structure that organizes vectors for search. The
+  simplest index, IndexFlatL2, performs an exact brute-force search using
+  Euclidean (L2) distance.
+- For normalized embeddings, inner-product search (IndexFlatIP) is equivalent
+  to cosine similarity, where a higher score means a closer match.
+
+Similarity scoring
+------------------
+When embeddings are L2-normalized, cosine similarity and inner product produce
+the same ranking. This project normalizes embeddings and uses the inner-product
+strategy, so retrieval scores can be read as "higher is more relevant".
+
+Persistence
+-----------
+A FAISS index can be saved to disk and reloaded later. This lets an application
+build the index once during document ingestion and reuse it across restarts,
+avoiding the cost of re-embedding every document.
+
+Typical use in RAG
+-------------------
+1. Embed each document chunk.
+2. Add the vectors to a FAISS index alongside metadata (filename, page, chunk id).
+3. At query time, embed the user's question and search the index for the top-K
+   closest chunks.
+4. Pass those chunks to the language model as grounding context.
